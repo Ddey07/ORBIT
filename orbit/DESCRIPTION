@@ -1,0 +1,20 @@
+Package: orbit
+Type: Package
+Title: Ordinal Bridge to Noisy Latent Trajectories
+Version: 1.0.0
+Authors@R: c(person("Ana-Maria", "Staicu", role = "aut", email = "astaicu@ncsu.edu"),
+             person("Debangan", "Dey", role = c("aut", "cre"), email = "debangan@tamu.edu"),
+             person("Mihai", "Nicola", role = "aut"),
+             person("Tyler", "Prochnow", role = "aut"))
+Description: Estimation of the latent covariance, noise level and thresholds of ordinal functional data,
+    and prediction of individual latent trajectories (ORBIT). Implements the two-step estimator under full
+    coverage, the rank-restricted joint estimator under a minimum time gap (ORBIT-R), their multilevel
+    versions, and conditional-mean prediction by exact Hamiltonian Monte Carlo or importance sampling.
+License: GPL (>= 3)
+Encoding: UTF-8
+Depends: R (>= 4.1)
+Imports: Rcpp, mgcv, quadprog, splines, stats, parallel, utils
+Suggests: posterior, mvtnorm, testthat (>= 3.0.0)
+LinkingTo: Rcpp
+RoxygenNote: 7.3.1
+Config/testthat/edition: 3

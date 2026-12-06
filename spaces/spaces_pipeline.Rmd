@@ -1,0 +1,157 @@
+---
+title: "ORBIT analysis of the SPACES mood data"
+subtitle: "Reproducible pipeline for Section 7 and the SPACES supplement"
+output:
+  html_document:
+    toc: true
+    toc_depth: 2
+params:
+  data: "synthetic"      # "synthetic" (files in synthetic_data/) or "real" (directory in params$data_dir or SPACES_DATA)
+  data_dir: ""
+  cache: ""              # fitted models are cached here (default cache_<data>)
+  out: ""                # figures and tables are written here (default output_<data>)
+  axes: "sched,wake,clock"
+  cores: 1               # cores for the HMC chains; the results do not depend on it
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, fig.width = 9, fig.height = 5, dpi = 110)
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(patchwork); library(orbit) })
+for (f in c("spaces_data.R", "spaces_fit.R", "spaces_results.R", "spaces_figures.R")) source(file.path("R", f))
+mode <- match.arg(params$data, c("synthetic", "real"))
+data_dir <- if (nzchar(params$data_dir)) params$data_dir else if (mode == "real") Sys.getenv("SPACES_DATA") else "synthetic_data"
+if (!nzchar(data_dir) || !dir.exists(data_dir)) stop("data directory not found: set params$data_dir or SPACES_DATA")
+cache <- if (nzchar(params$cache)) params$cache else paste0("cache_", mode)
+out <- if (nzchar(params$out)) params$out else paste0("output_", mode)
+axes <- strsplit(params$axes, ",")[[1]]; dir.create(out, showWarnings = FALSE)
+op <- function(f) file.path(out, f)
+```
+
+This document reproduces the analysis of the SPACES ecological momentary assessment data in Section 7 of the paper
+and in the SPACES section of the Supplementary Material. It runs on **`r mode` data** from ``r data_dir``.
+The real SPACES data are not public. The synthetic data have the same files and columns and were generated from the
+fitted model (`generate_synthetic.R`), so every step runs, but the numbers differ from those of the paper.
+With the real data (`params$data = "real"`), the pipeline reproduces the figures, tables and numbers of the paper.
+
+# Data
+
+```{r data}
+spd <- read_spaces(data_dir)
+smp <- sample_summary(spd)
+knitr::kable(t(smp), col.names = "value", digits = 1, caption = "Answers analysed (schedule time) and gaps between prompts and answers")
+invisible(table_sample(spd, op("table_spaces_sample.tex")))
+```
+
+Time is measured in hours since the start of the family's 12-hour prompt schedule (8:00, 9:00 or 10:00), from 0 to
+12.5 hours. *Tired* and *stressed* are reversed, so that 5 is the best state on every item. The supplement repeats the
+decomposition on hours since waking (accelerometer wake-up) and on clock time.
+
+# Model fits
+
+For each item and axis, `fit_axis_item()` estimates the marginal category probabilities, the two-step estimator ORBIT
+and the minimum-gap estimator ORBIT-R of the multilevel model (adolescent = subject, day = visit; Legendre polynomials
+of degree below 8, ranks $r_Z = r_X = 6$, penalties 1), and predicts the person-level and day-level curves by exact
+Hamiltonian Monte Carlo. The 15 fits take about two hours on one core and are cached in ``r cache``.
+
+```{r fits}
+fits <- fit_all(spd, cache, axes, cores = params$cores, streams = 2)
+secs <- bind_rows(lapply(names(fits), function(ax) bind_rows(lapply(names(fits[[ax]]), function(it)
+  data.frame(axis = SP$axis_lab[[ax]], item = SP$lab[[it]], t(round(fits[[ax]][[it]]$secs)))))))
+knitr::kable(secs, caption = "Computing time (seconds)")
+```
+
+```{r results}
+res <- compute_results(fits, spd)
+knitr::kable(res$hmc, digits = 3, caption = "HMC check of the predicted trajectories (schedule time): 4 chains x (1,000 burn-in + 500 draws)")
+```
+
+# Figure 1: raw ratings of two adolescents
+
+```{r fig-intro, fig.height = 4.8, fig.width = 6.5}
+print(fig_intro(fits, spd, op("fig_intro.pdf")))
+```
+
+# Figure 4: daily pattern and sources of variation
+
+```{r fig-profile, fig.height = 4.4, fig.width = 6.5}
+grid::grid.draw(fig_profile(fits, res, op("fig_spaces_profile.pdf")))
+knitr::kable(res$decomp %>% filter(axis == "schedule time") %>% select(-axis), digits = 2, caption = "Decomposition on schedule time")
+knitr::kable(res$day_to_day, digits = 2, caption = "Day-to-day part: within-person share and P(answer 4 or 5) at hour 6 on a bad, usual and good day")
+```
+
+# Figure 5: average autocorrelation of each level
+
+```{r fig-acf, fig.height = 2.6, fig.width = 6.5}
+print(fig_acf(res, op("fig_spaces_acf.pdf")))
+```
+
+# Figure 6: eigenfunctions
+
+```{r fig-eigen, fig.height = 3.9, fig.width = 6.5}
+print(fig_eigen(fits, op("fig_spaces_eigen.pdf")))
+```
+
+# Figure 7: trajectories from sparse answers
+
+```{r fig-traj, fig.height = 5.8, fig.width = 6.5}
+traj <- fig_traj(fits, op("fig_spaces_traj.pdf"), cores = params$cores, streams = 2)
+grid::grid.draw(traj$grob)
+```
+
+# Person-level scores, timing and depressive symptoms
+
+```{r scores}
+knitr::kable(res$timing_fit, digits = 3, caption = "Person-level PC2 (timing) score (SD) against average wake-up, within schedule group")
+knitr::kable(res$offsets, digits = 2, caption = "Schedule start minus wake-up (hours) by schedule (1 = 8:00, 2 = 9:00, 3 = 10:00)")
+knitr::kable(res$dep, digits = 3, caption = "Person-level PC1 score and CES-DC (SD per SD, adjusted for age, sex and study year)")
+```
+
+# Supplement
+
+```{r supp-tables}
+invisible(table_axes(res, op("table_supp_spaces_axes.tex")))
+knitr::kable(res$decomp, digits = 2, caption = "Decomposition on the fitted time axes")
+```
+
+```{r fig-cov, fig.height = 3.3, fig.width = 6.5}
+print(fig_cov(fits, op("fig_supp_spaces_cov.pdf")))
+```
+
+```{r fig-corr, fig.height = 2.8, fig.width = 6.5}
+print(fig_corr_check(res, op("fig_supp_spaces_corr_check.pdf")))
+```
+
+```{r fig-bysched, fig.height = 2.7, fig.width = 6.5}
+print(fig_by_schedule(res, op("fig_supp_spaces_by_schedule.pdf")))
+```
+
+```{r fig-timing, fig.height = 4.6, fig.width = 6.5}
+grid::grid.draw(fig_timing(fits, res, "sched", op("fig_supp_spaces_timing.pdf")))
+if ("wake" %in% names(fits)) { grid::grid.newpage(); grid::grid.draw(fig_timing(fits, res, "wake", op("fig_supp_spaces_timing_wake.pdf"))) }
+```
+
+# Numbers quoted in the text
+
+```{r numbers}
+num <- key_numbers(res, fits, traj)
+write.csv(num, op("numbers.csv"), row.names = FALSE)
+knitr::kable(num)
+saveRDS(list(res = res, numbers = num, traj = traj[c("kids", "traj")]), op("spaces_results.rds"))
+```
+
+With the synthetic data, the table below compares the ORBIT-R estimates with the values that generated the data. It
+is one data set of 104 adolescents, so the estimates scatter around the true values; the simulation study measures
+their accuracy over many data sets.
+
+```{r recovery, eval = mode == "synthetic" && file.exists(file.path(data_dir, "truth.rds"))}
+## synthetic data only: estimates against the values that generated the data
+P <- readRDS("synthetic_params.rds"); w <- trap_w(SP$tg)
+truth <- bind_rows(lapply(SP$items, function(it) { m <- P$model[[it]]; pz <- sum(w * diag(m$SigmaZ)); s2 <- m$sigma^2
+  data.frame(item = SP$lab[[it]], sigma_true = m$sigma, person_true = pz / (1 + s2), day_true = (1 - pz) / (1 + s2)) }))
+rec <- res$decomp %>% filter(axis == "schedule time") %>% select(item, sigma, person, day) %>% left_join(truth, by = "item")
+knitr::kable(rec, digits = 3, caption = "Recovery on synthetic data: ORBIT-R estimates and the true values (schedule time)")
+```
+
+```{r session}
+sessionInfo()
+```

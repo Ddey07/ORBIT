@@ -1,0 +1,20 @@
+# R and build files
+.Rhistory
+.RData
+.Rproj.user/
+*.Rcheck/
+orbit/src/*.o
+orbit/src/*.so
+orbit/src/*.dll
+# simulation reruns
+simulations/results/
+simulations/output/
+simulations/logs/
+simulations/slurm/manifest_*.txt
+# SPACES: model caches and outputs; never commit real data or anything derived from it
+spaces/cache_*/
+spaces/output_*/
+spaces/*.html
+spaces/spaces_pipeline_files/
+spaces/spaces_pipeline_cache/
+.DS_Store

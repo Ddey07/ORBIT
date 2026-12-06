@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper and the software as below."
+title: "orbit: Ordinal Bridge to Noisy Latent Trajectories (code and reproduction materials)"
+version: 1.0.0
+license: GPL-3.0-or-later
+authors:
+  - family-names: Staicu
+    given-names: Ana-Maria
+    affiliation: "North Carolina State University"
+    email: astaicu@ncsu.edu
+  - family-names: Dey
+    given-names: Debangan
+    affiliation: "Texas A&M University"
+    email: debangan@tamu.edu
+  - family-names: Nicola
+    given-names: Mihai
+    affiliation: "Stevens Institute of Technology"
+  - family-names: Prochnow
+    given-names: Tyler
+    affiliation: "Texas A&M University"
+preferred-citation:
+  type: article
+  title: "ORBIT: An ORdinal BrIdge to noisy latent Trajectories"
+  authors:
+    - family-names: Staicu
+      given-names: Ana-Maria
+    - family-names: Dey
+      given-names: Debangan
+    - family-names: Nicola
+      given-names: Mihai
+    - family-names: Prochnow
+      given-names: Tyler

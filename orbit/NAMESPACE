@@ -1,0 +1,8 @@
+useDynLib(orbit, .registration = TRUE)
+importFrom(Rcpp, sourceCpp)
+import(stats)
+import(mgcv)
+import(splines)
+importFrom(quadprog, solve.QP)
+importFrom(utils, head, tail)
+exportPattern("^[[:alpha:]][[:alnum:]_]*$")
