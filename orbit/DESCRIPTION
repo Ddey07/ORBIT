@@ -11,6 +11,8 @@ Description: Estimation of the latent covariance, noise level and thresholds of 
     coverage, the rank-restricted joint estimator under a minimum time gap (ORBIT-R), their multilevel
     versions, and conditional-mean prediction by exact Hamiltonian Monte Carlo or importance sampling.
 License: GPL (>= 3)
+URL: https://github.com/Ddey07/ORBIT
+BugReports: https://github.com/Ddey07/ORBIT/issues
 Encoding: UTF-8
 Depends: R (>= 4.1)
 Imports: Rcpp, mgcv, quadprog, splines, stats, parallel, utils

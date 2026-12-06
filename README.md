@@ -7,7 +7,7 @@ Code and reproduction materials for the paper
 > Mihai Nicola (Stevens Institute of Technology) and Tyler Prochnow (Texas A&M University).  
 > Manuscript in preparation.
 
-Maintainer of the R package: Debangan Dey (debangan@tamu.edu).
+Repository: https://github.com/Ddey07/ORBIT. Maintainer of the R package: Debangan Dey (debangan@tamu.edu).
 
 The repository contains
 
@@ -20,14 +20,17 @@ The repository contains
 
 ## Installation
 
-R 4.1 or later and a C++ compiler (for `Rcpp`). From the repository root:
+R 4.1 or later and a C++ compiler (for `Rcpp`).
 
 ```sh
+git clone https://github.com/Ddey07/ORBIT.git
+cd ORBIT
 Rscript install.R
 ```
 
 This installs the CRAN dependencies, the two vendored packages of Dey et al., and `orbit`. The package tests
 (`R CMD check orbit` or `testthat::test_local("orbit")`) take about 30 seconds.
+To install only the package: `remotes::install_github("Ddey07/ORBIT", subdir = "orbit")`.
 
 A minimal example with the package:
 
@@ -71,9 +74,9 @@ them with the stored results (about 10 minutes on one core).
 
 ## SPACES analysis (Section 7, Supplementary Section C)
 
-**Data availability.** The SPACES data are not public. [TODO for the authors: data access statement, for example
-"The de-identified data can be requested from the SPACES investigators (T. Prochnow, Texas A&M University) under a
-data use agreement."] The study was approved by the Texas A&M University institutional review board (STUDY2024-0473).
+**Data availability.** The SPACES data are not publicly available. For questions about the data, please contact
+Tyler Prochnow (Texas A&M University), principal investigator of the SPACES study. So that the analysis can be run
+end to end, this repository includes synthetic data with the same files and variables (below).
 
 **Synthetic data.** `spaces/synthetic_data/` holds synthetic versions of the three study files
 (`SPACES_Y1Y2_{prompt,day,person}_level_deid.csv`), with the same columns that the analysis uses. They were generated

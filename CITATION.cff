@@ -3,6 +3,7 @@ message: "If you use this software, please cite the paper and the software as be
 title: "orbit: Ordinal Bridge to Noisy Latent Trajectories (code and reproduction materials)"
 version: 1.0.0
 license: GPL-3.0-or-later
+repository-code: "https://github.com/Ddey07/ORBIT"
 authors:
   - family-names: Staicu
     given-names: Ana-Maria
